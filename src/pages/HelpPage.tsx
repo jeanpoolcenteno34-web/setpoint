@@ -78,6 +78,18 @@ const FAQ: { q: string; a: ReactNode }[] = [
     ),
   },
   {
+    q: '¿Cómo funcionan las apuestas por set?',
+    a: (
+      <>
+        En cada set puedes fijar una <strong>apuesta por persona</strong> (toca S/ 1, S/ 2, S/ 5, S/ 10 o escribe otro
+        monto). Al marcar el ganador, cada perdedor paga esa cantidad y el pozo se reparte entre los ganadores. El
+        detalle de <strong>cuánto ganó y cuánto perdió cada jugador</strong> queda en el Informe diario (sección
+        «Apuestas»). Es un registro entre jugadores: <strong>no mueve la Caja</strong> ni los aportes de cancha. Si un
+        set no lleva apuesta, simplemente no se fija nada.
+      </>
+    ),
+  },
+  {
     q: '¿Qué pasa si un jugador entra solo en algunos sets?',
     a: (
       <>

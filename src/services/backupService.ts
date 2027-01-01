@@ -141,6 +141,10 @@ function parseSet(raw: unknown, label: string): MatchSet {
     scoreA,
     scoreB,
     winnerSide: raw.winnerSide === 'A' || raw.winnerSide === 'B' ? raw.winnerSide : null,
+    betCentsPerPerson:
+      raw.betCentsPerPerson === null || raw.betCentsPerPerson === undefined
+        ? null
+        : reqNum(raw.betCentsPerPerson, `apuesta de ${label}`, { integer: true, min: 1 }),
     played: raw.played === true,
     lineupA: strArray(raw.lineupA ?? [], `alineación A de ${label}`),
     lineupB: strArray(raw.lineupB ?? [], `alineación B de ${label}`),

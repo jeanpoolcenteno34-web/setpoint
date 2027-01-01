@@ -1,6 +1,7 @@
 import { Check, Copy, Download, FileSpreadsheet, FileText, Printer, Share2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ATTENDANCE_META, attendanceOf } from '../domain/attendance';
+import { computeBetTotals, computeSetBet } from '../domain/bets';
 import { formatLongDate, formatTime, minutesToHoursLabel, todayStr } from '../domain/dates';
 import { isFreeRental, summarizeFinance } from '../domain/finance';
 import { formatSoles } from '../domain/money';
@@ -79,6 +80,7 @@ export function InformePage() {
   const [copied, setCopied] = useState(false);
 
   const fin = useMemo(() => summarizeFinance(session), [session]);
+  const betTotals = useMemo(() => computeBetTotals(session), [session]);
   const free = isFreeRental(session);
   const text = useMemo(() => buildReportText(session), [session]);
   const filename = `informe-setpoint-${session.date}.txt`;
@@ -395,6 +397,7 @@ export function InformePage() {
                           const winnerTeam = w === 'A' ? a?.name ?? 'Equipo A' : b?.name ?? 'Equipo B';
                           const winners = w === 'A' ? s.lineupA : s.lineupB;
                           const losers = w === 'A' ? s.lineupB : s.lineupA;
+                          const settlement = computeSetBet(s);
                           return (
                             <li key={s.id} className="report-set">
                               <div className="report-set-head">
@@ -405,9 +408,15 @@ export function InformePage() {
                                 <span className="report-set-side is-win">
                                   <strong>Ganadores ({winnerTeam}):</strong>{' '}
                                   {winners.map((id) => nameOf(id)).join(', ') || '—'}
+                                  {settlement && (
+                                    <> <strong>(+{formatSoles(settlement.winners[0]?.netCents ?? 0)} c/u)</strong></>
+                                  )}
                                 </span>
                                 <span className="report-set-side is-lose">
                                   <strong>Perdedores:</strong> {losers.map((id) => nameOf(id)).join(', ') || '—'}
+                                  {settlement && (
+                                    <> <strong>(−{formatSoles(settlement.betCentsPerPerson)} c/u)</strong></>
+                                  )}
                                 </span>
                               </div>
                             </li>
@@ -423,8 +432,42 @@ export function InformePage() {
           )}
         </section>
 
+        {betTotals.length > 0 && (
+          <section className="report-section">
+            <h2>4. Apuestas por set (total por jugador)</h2>
+            <p className="report-free-note">
+              Apuestas entre jugadores: no pasan por Caja. Cada perdedor paga su apuesta y el pozo se reparte entre los
+              ganadores del set.
+            </p>
+            <table className="report-table">
+              <thead>
+                <tr>
+                  <th>Jugador</th>
+                  <th className="num">Sets apostados</th>
+                  <th className="num">Ganó</th>
+                  <th className="num">Perdió</th>
+                  <th className="num">Neto</th>
+                </tr>
+              </thead>
+              <tbody>
+                {betTotals.map((t) => (
+                  <tr key={t.playerId}>
+                    <td>{nameOf(t.playerId)}</td>
+                    <td className="num">{t.setsBet}</td>
+                    <td className="num">{t.wonCents > 0 ? `+${formatSoles(t.wonCents)}` : '—'}</td>
+                    <td className="num">{t.lostCents > 0 ? `−${formatSoles(t.lostCents)}` : '—'}</td>
+                    <td className={`num ${t.netCents > 0 ? 'money-good' : t.netCents < 0 ? 'money-bad' : ''}`}>
+                      {t.netCents > 0 ? `+${formatSoles(t.netCents)}` : t.netCents < 0 ? `−${formatSoles(-t.netCents)}` : formatSoles(0)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
+
         <section className="report-section">
-          <h2>4. Incidencias recientes</h2>
+          <h2>{betTotals.length > 0 ? '5' : '4'}. Incidencias recientes</h2>
           {session.incidents.length === 0 ? (
             <p className="report-empty">Sin incidencias registradas.</p>
           ) : (
@@ -450,7 +493,7 @@ export function InformePage() {
 
         {(session.notes || fin.hasOverrides) && (
           <section className="report-section">
-            <h2>5. Observaciones</h2>
+            <h2>{betTotals.length > 0 ? '6' : '5'}. Observaciones</h2>
             {session.notes && <p className="report-notes">{session.notes}</p>}
             {fin.hasOverrides && (
               <p className="report-notes">

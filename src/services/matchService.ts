@@ -1,5 +1,6 @@
 import { db } from '../db/db';
 import { formatDateTime } from '../domain/dates';
+import { formatSoles } from '../domain/money';
 import { isPlayedSet, matchOutcome, setWinnerSide } from '../domain/stats';
 import type { IncidentChange, Match, MatchSet, Session, SessionTeam } from '../domain/types';
 import { validateLineups, validateMatchRosters, validateSetScore } from '../domain/validation';
@@ -52,6 +53,7 @@ function pendingSet(number: number, lineupA: string[], lineupB: string[]): Match
     scoreA: null,
     scoreB: null,
     winnerSide: null,
+    betCentsPerPerson: null,
     played: false,
     lineupA: [...lineupA],
     lineupB: [...lineupB],
@@ -367,6 +369,55 @@ export async function saveSetResult(
   scoreB: number
 ): Promise<Match> {
   return saveSetOutcome(sessionId, matchId, setId, { scoreA, scoreB });
+}
+
+export const MAX_BET_CENTS_PER_PERSON = 1_000_000; // S/ 10,000.00
+
+/**
+ * Fija (o quita) la apuesta por persona de un set. Es un registro entre
+ * jugadores: no crea movimientos de Caja ni afecta aportes de cancha.
+ */
+export async function setSetBet(
+  sessionId: string,
+  matchId: string,
+  setId: string,
+  betCentsPerPerson: number | null
+): Promise<Match> {
+  if (betCentsPerPerson !== null) {
+    assert(
+      Number.isInteger(betCentsPerPerson) && betCentsPerPerson > 0 && betCentsPerPerson <= MAX_BET_CENTS_PER_PERSON,
+      'Ingresa una apuesta válida por persona (mayor a S/ 0.00).'
+    );
+  }
+  return db.transaction('rw', db.sessions, async () => {
+    const session = await loadSession(sessionId);
+    const match = findMatch(session, matchId);
+    const set = findSet(match, setId);
+    const before = set.betCentsPerPerson ?? null;
+    if (before === betCentsPerPerson) return match;
+
+    set.betCentsPerPerson = betCentsPerPerson;
+    match.updatedAt = nowIso();
+
+    appendIncident(
+      session,
+      'set_bet',
+      betCentsPerPerson === null
+        ? `Se quitó la apuesta del Set ${set.number} (${match.name}): sin apuesta.`
+        : `Se fijó la apuesta del Set ${set.number} (${match.name}) en ${formatSoles(betCentsPerPerson)} por persona.`,
+      {
+        changes: [
+          {
+            label: 'Apuesta por persona',
+            before: before === null ? 'Sin apuesta' : formatSoles(before),
+            after: betCentsPerPerson === null ? 'Sin apuesta' : formatSoles(betCentsPerPerson),
+          },
+        ],
+      }
+    );
+    await db.sessions.put(session);
+    return match;
+  });
 }
 
 export async function updateLineup(

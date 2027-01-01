@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   ArrowLeftRight,
   Check,
+  Coins,
   Pencil,
   Plus,
   Swords,
@@ -11,12 +12,14 @@ import {
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { SubstitutionModal } from '../components/SubstitutionModal';
+import { computeSetBet } from '../domain/bets';
 import { formatDateTime, formatTime } from '../domain/dates';
+import { centsToInput, formatSoles, parseMoneyToCents } from '../domain/money';
 import { getPlayedSets, isPlayedSet, matchOutcome, setWinnerSide } from '../domain/stats';
 import { teamColor } from '../domain/teams';
 import type { Match, MatchSet, Session, SessionTeam } from '../domain/types';
 import { validateLineups } from '../domain/validation';
-import { addSet, deleteMatch, deleteSet, saveSetOutcome, updateLineup, updateMatchInfo } from '../services/matchService';
+import { addSet, deleteMatch, deleteSet, saveSetOutcome, setSetBet, updateLineup, updateMatchInfo } from '../services/matchService';
 import { EmptyState, InlineNote, LoadingBlock, PlayerAvatar } from '../ui/components';
 import { useConfirm, useToast } from '../ui/feedback';
 import { useSession } from '../ui/hooks';
@@ -290,10 +293,17 @@ function SetCard({
   const confirm = useConfirm();
 
   const [localError, setLocalError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
+  const [busy, setBusy] = useState<'save' | 'delete' | 'bet' | null>(null);
+  const [betText, setBetText] = useState(set.betCentsPerPerson ? centsToInput(set.betCentsPerPerson) : '');
+
+  useEffect(() => {
+    setBetText(set.betCentsPerPerson ? centsToInput(set.betCentsPerPerson) : '');
+  }, [set.id, set.betCentsPerPerson]);
 
   const played = isPlayedSet(set);
   const winnerSide = played ? setWinnerSide(set) : null;
+  const betCents = set.betCentsPerPerson ?? null;
+  const settlement = computeSetBet(set);
 
   const nameOf = (id: string) => session.participants.find((p) => p.playerId === id)?.name ?? 'Jugador';
 
@@ -313,6 +323,31 @@ function SetCard({
     } finally {
       setBusy(null);
     }
+  };
+
+  const applyBet = async (cents: number | null) => {
+    if (busy !== null) return;
+    setLocalError(null);
+    setBusy('bet');
+    try {
+      await setSetBet(session.id, match.id, set.id, cents);
+      success(cents === null ? `Set ${set.number}: sin apuesta.` : `Apuesta del Set ${set.number}: ${formatSoles(cents)} por persona.`);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'No se pudo guardar la apuesta.';
+      setLocalError(msg);
+      toastError(msg);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const applyBetFromInput = () => {
+    const cents = parseMoneyToCents(betText);
+    if (cents === null || cents <= 0) {
+      setLocalError('Escribe la apuesta por persona (ej.: 5.00) o toca un monto rápido.');
+      return;
+    }
+    void applyBet(cents);
   };
 
   const remove = async () => {
@@ -391,6 +426,78 @@ function SetCard({
         <p className="field-hint">
           {busy === 'save' ? 'Guardando…' : played ? 'Si te equivocaste, toca el otro equipo y se corrige solo.' : 'Sin puntajes: solo se guarda quién ganó.'}
         </p>
+
+        <div className="bet-box">
+          <div className="bet-head">
+            <span className="field-label">
+              <Coins size={15} /> Apuesta por persona
+            </span>
+            {betCents !== null && <span className="chip chip-info">{formatSoles(betCents)} c/u</span>}
+          </div>
+          <div className="bet-row">
+            {[100, 200, 500, 1000].map((cents) => (
+              <button
+                key={cents}
+                type="button"
+                className={`bet-chip${betCents === cents ? ' is-active' : ''}`}
+                onClick={() => void applyBet(cents)}
+                disabled={busy !== null}
+                aria-pressed={betCents === cents}
+              >
+                S/ {cents / 100}
+              </button>
+            ))}
+            <div className="input-prefix bet-input">
+              <span>S/</span>
+              <input
+                className="input"
+                inputMode="decimal"
+                placeholder="Otro monto"
+                value={betText}
+                onChange={(e) => {
+                  setBetText(e.target.value);
+                  setLocalError(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyBetFromInput();
+                  }
+                }}
+                aria-label={`Apuesta por persona para el Set ${set.number}`}
+                autoComplete="off"
+              />
+            </div>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={applyBetFromInput} disabled={busy !== null}>
+              {busy === 'bet' ? 'Guardando…' : 'Fijar'}
+            </button>
+            {betCents !== null && (
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => void applyBet(null)}
+                disabled={busy !== null}
+              >
+                Quitar apuesta
+              </button>
+            )}
+          </div>
+          {settlement ? (
+            <div className="bet-settlement">
+              <span className="is-win-line">
+                Cada ganador cobra: +{formatSoles(settlement.winners[0]?.netCents ?? 0)}
+              </span>
+              <span className="is-lose-line">
+                Cada perdedor paga: −{formatSoles(settlement.betCentsPerPerson)}
+              </span>
+              <span className="muted small">Pozo total del set: {formatSoles(settlement.potCents)} (registro entre jugadores, no pasa por Caja).</span>
+            </div>
+          ) : betCents !== null && !played ? (
+            <p className="field-hint">Apuesta fijada. Marca el ganador y verás cuánto gana y cuánto pierde cada uno.</p>
+          ) : (
+            <p className="field-hint">Opcional: toca un monto o escribe la apuesta de este set.</p>
+          )}
+        </div>
       </div>
 
       {localError && (

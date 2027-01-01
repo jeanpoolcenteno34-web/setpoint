@@ -70,6 +70,7 @@ export const INCIDENT_META: Record<IncidentType, IncidentMeta> = {
   lineup_changed: { label: 'Equipos y cambios', icon: Users, tone: 'team' },
   substitution: { label: 'Equipos y cambios', icon: ArrowLeftRight, tone: 'team' },
   rental_impact: { label: 'Pagos y aportes', icon: TriangleAlert, tone: 'warning' },
+  set_bet: { label: 'Apuestas', icon: HandCoins, tone: 'money' },
   manual: { label: 'Observación', icon: FileText, tone: 'manual' },
 };
 

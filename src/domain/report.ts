@@ -1,4 +1,5 @@
 import { ATTENDANCE_META, attendanceOf } from './attendance';
+import { computeBetTotals, computeSetBet } from './bets';
 import { formatLongDate, formatTime, minutesToHoursLabel } from './dates';
 import { isFreeRental, summarizeFinance } from './finance';
 import { formatSoles } from './money';
@@ -100,7 +101,13 @@ export function buildReportText(session: Session): string {
         const w = setWinnerSide(s);
         const winners = w === 'A' ? s.lineupA : s.lineupB;
         const losers = w === 'A' ? s.lineupB : s.lineupA;
+        const settlement = computeSetBet(s);
         lines.push(`  Set ${s.number}: ganó ${w === 'A' ? a : b}`);
+        if (settlement) {
+          lines.push(
+            `    Apuesta: ${formatSoles(settlement.betCentsPerPerson)} por persona · Cada ganador +${formatSoles(settlement.winners[0]?.netCents ?? 0)} · Cada perdedor −${formatSoles(settlement.betCentsPerPerson)}`
+          );
+        }
         lines.push(`    Ganadores: ${winners.map((id) => nameOf(session, id)).join(', ') || '—'}`);
         lines.push(`    Perdedores: ${losers.map((id) => nameOf(session, id)).join(', ') || '—'}`);
       }
@@ -108,6 +115,19 @@ export function buildReportText(session: Session): string {
     if (m.observations) lines.push(`  Observaciones: ${m.observations}`);
   }
   lines.push('');
+
+  const betTotals = computeBetTotals(session);
+  if (betTotals.length > 0) {
+    lines.push(`APUESTAS POR JUGADOR (registro entre jugadores, no pasa por Caja)`);
+    for (const t of betTotals) {
+      const net =
+        t.netCents > 0 ? `+${formatSoles(t.netCents)}` : t.netCents < 0 ? `−${formatSoles(-t.netCents)}` : formatSoles(0);
+      lines.push(
+        `- ${nameOf(session, t.playerId)}: ${t.setsBet} set(s) · ganó ${formatSoles(t.wonCents)} · perdió ${formatSoles(t.lostCents)} · neto ${net}`
+      );
+    }
+    lines.push('');
+  }
 
   lines.push(`INCIDENCIAS (${session.incidents.length})`);
   const recent = [...session.incidents].reverse().slice(0, 12);

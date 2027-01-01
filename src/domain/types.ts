@@ -90,6 +90,8 @@ export interface MatchSet {
   scoreB: number | null;
   /** Ganador explícito cuando no se registra marcador. Con marcador manda el puntaje. */
   winnerSide?: 'A' | 'B' | null;
+  /** Apuesta por persona en céntimos para este set (null = sin apuesta). */
+  betCentsPerPerson?: number | null;
   played: boolean;
   lineupA: string[];
   lineupB: string[];
@@ -141,6 +143,7 @@ export type IncidentType =
   | 'lineup_changed'
   | 'substitution'
   | 'rental_impact'
+  | 'set_bet'
   | 'sync_conflict'
   | 'manual';
 
