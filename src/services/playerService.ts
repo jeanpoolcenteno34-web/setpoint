@@ -15,7 +15,7 @@ export async function checkPlayerName(name: string, excludeId?: string): Promise
 }
 
 export async function createPlayer(name: string, opts: { allowSimilar?: boolean } = {}): Promise<Player> {
-  const clean = cleanName(name);
+  const clean = cleanName(name).toUpperCase();
   const err = validatePlayerName(clean);
   if (err) throw new Error(err);
   return db.transaction('rw', db.players, async () => {
@@ -38,7 +38,7 @@ export async function createPlayer(name: string, opts: { allowSimilar?: boolean 
 }
 
 export async function updatePlayerName(id: string, name: string, opts: { allowSimilar?: boolean } = {}): Promise<Player> {
-  const clean = cleanName(name);
+  const clean = cleanName(name).toUpperCase();
   const err = validatePlayerName(clean);
   if (err) throw new Error(err);
   return db.transaction('rw', db.players, async () => {

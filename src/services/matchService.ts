@@ -77,7 +77,7 @@ function namesOf(session: Session, ids: string[]): string {
 }
 
 function cleanMatchName(raw: string): string {
-  const name = raw.replace(/\s+/g, ' ').trim();
+  const name = raw.replace(/\s+/g, ' ').trim().toUpperCase();
   assert(name.length >= 1, 'El partido necesita un nombre.');
   assert(name.length <= 50, 'El nombre del partido no puede superar los 50 caracteres.');
   return name;

@@ -58,14 +58,14 @@ export function SessionResumenPage() {
     },
     {
       label: 'Arma al menos dos equipos',
-      hint: 'Créalos manualmente o genera un reparto aleatorio y ajústalo a tu gusto.',
+      hint: 'Toca «Nuevo equipo», ponle nombre y elige a sus jugadores.',
       done: session.teams.length >= 2,
       to: `/sesion/${session.id}/equipos`,
       cta: 'Ir a Equipos',
     },
     {
       label: 'Crea un partido',
-      hint: 'Elige los equipos y la cantidad de sets; el marcador numérico es opcional.',
+      hint: 'Elige los dos equipos y listo: siempre empieza con 1 set.',
       done: session.matches.length > 0,
       to: `/sesion/${session.id}/partidos`,
       cta: 'Ir a Partidos',

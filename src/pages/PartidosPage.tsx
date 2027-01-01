@@ -67,7 +67,7 @@ export function PartidosPage() {
             <EmptyState
               icon={<Swords size={28} />}
               title="Aún no hay partidos"
-              text="Crea el primer partido entre dos equipos. Se crearán los sets pendientes con sus alineaciones y podrás registrar el marcador de cada set."
+              text="Crea el primer partido entre dos equipos y marca quién gana el set tocando el nombre del equipo."
             >
               <button type="button" className="btn btn-primary" onClick={() => setNewOpen(true)}>
                 <Plus size={17} /> Crear partido
@@ -94,8 +94,8 @@ export function PartidosPage() {
         <div className="info-card">
           <strong>Alineaciones por set</strong>
           <p>
-            Los sets se crean con la plantilla del equipo, pero puedes ajustar quién juega cada set antes de guardar su
-            marcador.
+            Los sets se crean con la plantilla del equipo, pero puedes ajustar quién juega cada set antes de marcar el
+            ganador.
           </p>
         </div>
         <div className="info-card">

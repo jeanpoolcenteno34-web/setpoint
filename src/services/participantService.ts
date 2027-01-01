@@ -66,7 +66,7 @@ export async function addNewPlayerToSession(
   rawName: string,
   opts: { allowSimilar?: boolean } = {}
 ): Promise<{ player: Player; session: Session }> {
-  const name = cleanName(rawName);
+  const name = cleanName(rawName).toUpperCase();
   const validation = validatePlayerName(name);
   if (validation) throw new Error(validation);
 

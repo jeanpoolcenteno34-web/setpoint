@@ -238,7 +238,7 @@ export async function updateSessionInfo(id: string, patch: SessionInfoPatch): Pr
       if (!session.surplusOwnerPlayerId) session.surplusOwnerPlayerId = patch.collectorPlayerId;
     }
     if (patch.courtManagerName !== undefined || patch.courtPaidCents !== undefined) {
-      const nextManager = patch.courtManagerName !== undefined ? (patch.courtManagerName ?? '').trim() : session.courtManagerName ?? '';
+      const nextManager = patch.courtManagerName !== undefined ? (patch.courtManagerName ?? '').trim().toUpperCase() : session.courtManagerName ?? '';
       const nextPaid = patch.courtPaidCents !== undefined ? patch.courtPaidCents : session.courtPaidCents ?? null;
       const prevManager = session.courtManagerName ?? '';
       const prevPaid = session.courtPaidCents ?? null;

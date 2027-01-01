@@ -19,7 +19,7 @@ function teamNameTaken(session: Session, name: string, excludeId?: string): bool
 }
 
 function validateTeamName(session: Session, rawName: string, excludeId?: string): string {
-  const name = cleanName(rawName);
+  const name = cleanName(rawName).toUpperCase();
   if (name.length < 1) throw new Error('El equipo necesita un nombre.');
   if (name.length > 30) throw new Error('El nombre del equipo no puede superar los 30 caracteres.');
   if (teamNameTaken(session, name, excludeId)) throw new Error(`Ya existe un equipo llamado «${name}» en esta sesión.`);
@@ -198,7 +198,7 @@ export async function saveGeneratedTeams(
     }
     const usedNames = new Set<string>();
     for (const d of drafts) {
-      const base = cleanName(d.name) || 'Equipo';
+      const base = cleanName(d.name).toUpperCase() || 'EQUIPO';
       if (base.length > 30) throw new Error('El nombre del equipo no puede superar los 30 caracteres.');
       const norm = normalizeName(base);
       if (usedNames.has(norm)) throw new Error(`Hay dos equipos con el nombre «${base}».`);
@@ -217,7 +217,7 @@ export async function saveGeneratedTeams(
     const newTeams: SessionTeam[] = [];
     for (let i = 0; i < drafts.length; i++) {
       const d = drafts[i];
-      let name = cleanName(d.name) || 'Equipo';
+      let name = cleanName(d.name).toUpperCase() || 'EQUIPO';
       if (keptNameSet.has(normalizeName(name))) {
         let suffix = 2;
         while (keptNameSet.has(normalizeName(`${name} (${suffix})`))) suffix += 1;

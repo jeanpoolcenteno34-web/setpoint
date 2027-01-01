@@ -272,7 +272,7 @@ export function SubstitutionModal({
               <select id="sub-set" className="input" value={setId} onChange={(e) => handleSetChange(e.target.value)}>
                 {(match?.sets ?? []).map((s) => (
                   <option key={s.id} value={s.id}>
-                    Set {s.number} · {s.played ? `Finalizado (${s.scoreA}–${s.scoreB})` : 'Pendiente'}
+                    Set {s.number} · {s.played ? 'Finalizado' : 'Pendiente'}
                   </option>
                 ))}
               </select>

@@ -71,9 +71,9 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: '¿Cómo se decide el resultado de un partido?',
     a: (
       <>
-        Solo necesitas indicar el <strong>equipo ganador de cada set</strong>: el marcador numérico (25–20, etc.) es
-        opcional. Se cuentan los sets ganados por cada equipo; gana quien tenga más y, si quedan iguales, el partido es{' '}
-        <strong>empate</strong>. Si quieres registrar los puntos, puedes abrir «Agregar marcador» en cada set.
+        Solo necesitas tocar el <strong>equipo ganador de cada set</strong>: no se registran puntajes. Se cuentan los sets
+        ganados por cada equipo; gana quien tenga más y, si quedan iguales, el partido es <strong>empate</strong>. Si te
+        equivocas al tocar, toca el otro equipo y se corrige solo.
       </>
     ),
   },
@@ -98,22 +98,11 @@ const FAQ: { q: string; a: ReactNode }[] = [
     ),
   },
   {
-    q: '¿Los equipos generados reemplazan a los que ya tengo?',
+    q: '¿Cómo se crean los equipos?',
     a: (
       <>
-        Solo se reemplazan los equipos que <strong>no</strong> se usan en ningún partido. Los equipos que ya participan en
-        partidos se conservan y los equipos nuevos se agregan con nombres y colores sin repetir. La propuesta generada no
-        se guarda hasta que pulsas «Guardar estos equipos».
-      </>
-    ),
-  },
-  {
-    q: '¿Cómo se generan los equipos?',
-    a: (
-      <>
-        El generador hace un reparto <strong>aleatorio en serpentina</strong> (los equipos quedan con una diferencia máxima
-        de un jugador). El balanceo automático por nivel se retiró para mantener la app simple: después de generar la
-        propuesta puedes ajustar las plantillas manualmente antes de guardarlas.
+        A mano, sin generadores: en la pestaña «Equipos» toca <strong>Nuevo equipo</strong>, escribe el nombre (se guarda
+        en mayúsculas) y marca a sus jugadores. Puedes crear 2, 3 o más equipos; cada partido enfrenta a dos de ellos.
       </>
     ),
   },
@@ -233,11 +222,11 @@ export function HelpPage() {
             alquiler» y su monto pagado. El aporte automático se recalcula al instante.
           </li>
           <li>
-            <strong>Arma los equipos</strong> manualmente o con el generador aleatorio (luego puedes ajustarlos).
+            <strong>Arma los equipos</strong> manualmente: toca «Nuevo equipo», ponle nombre y elige a sus jugadores.
           </li>
           <li>
-            <strong>Crea partidos y registra cada set</strong> indicando el equipo ganador; el marcador numérico es
-            opcional. Ajusta alineaciones por set y anota sustituciones cuando ocurran.
+            <strong>Crea partidos y registra cada set</strong> tocando el equipo ganador (sin puntajes). Ajusta
+            alineaciones por set y anota sustituciones cuando ocurran.
           </li>
           <li>
             <strong>Revisa el informe</strong>, las incidencias y la caja. Finaliza la sesión cuando termine la jornada.
@@ -294,25 +283,21 @@ export function HelpPage() {
               <Users size={18} />
             </span>
             <div>
-              <h2>Equipos y generador</h2>
-              <p>Reparte participantes de forma justa.</p>
+              <h2>Equipos</h2>
+              <p>Crea cada equipo a mano, eligiendo a sus jugadores.</p>
             </div>
           </div>
           <ul className="help-list">
             <li>
               <strong>Equipos manuales:</strong> crea, edita nombre y plantilla, o elimina equipos que no estén en
-              partidos.
+              partidos. Los nombres se guardan siempre en mayúsculas.
             </li>
             <li>
-              <strong>Aleatorio:</strong> mezcla al azar y reparte en serpentina con diferencia máxima de un jugador.
+              <strong>Sin generadores:</strong> no hay reparto automático; tú eliges quién va en cada equipo.
             </li>
             <li>
-              <strong>Sin balanceo automático:</strong> el generador no usa niveles ni estadísticas; si quieres fuerzas
-              parejas, ajusta las plantillas manualmente antes de guardar.
-            </li>
-            <li>
-              <strong>Guardar propuesta:</strong> reemplaza los equipos que no se usan en partidos, conserva los usados y
-              agrega los nuevos sin repetir nombres ni colores.
+              <strong>2 o 3 equipos:</strong> crea todos los que necesiten hoy. Cada partido enfrenta a dos equipos; si
+              hay un tercero, se juega el siguiente partido contra él.
             </li>
             <li>
               <strong>Alineaciones:</strong> los sets se crean con la plantilla del equipo, pero puedes ajustar quién juega
@@ -333,9 +318,9 @@ export function HelpPage() {
           </div>
           <ul className="help-list">
             <li>
-              <strong>Sets:</strong> de 1 a 9 por partido. Para registrar uno solo elige el equipo ganador; si quieres,
-              agrega también el marcador (25–20). Un set con ganador queda «finalizado»; puedes corregirlo y cada cambio
-              queda en Incidencias. Los sets se numeran automáticamente.
+              <strong>Sets:</strong> cada partido empieza con 1 set. Para registrarlo solo toca el equipo que ganó (sin
+              puntajes); si se equivocan, tocan el otro equipo y se corrige. Si necesitan más sets, se agregan con el
+              botón «Agregar set» del detalle del partido.
             </li>
             <li>
               <strong>Resultado del partido:</strong> gana quien tenga más sets ganados; si empatan en sets, el partido es

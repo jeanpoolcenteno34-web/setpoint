@@ -775,3 +775,37 @@ button.attendance-btn.tone-violet.is-active {
     break-inside: avoid;
   }
 }
+
+/* ------------------------- Todo en MAYÚSCULAS --------------------------- */
+/* Lo que se escribe (inputs) se ve en mayúsculas y los nombres ya guardados
+   también se muestran en mayúsculas. Los textos de la interfaz no cambian. */
+
+input,
+textarea,
+select {
+  text-transform: uppercase;
+}
+
+.participant-name,
+.sheet-title,
+.lineup-player,
+.lineup-team,
+.roster-chip,
+.pick-name,
+.preview-player,
+.team-card-title h3,
+.venue-title h2,
+.person-tag,
+.match-team-name,
+.match-row-name,
+.podium-name,
+.holder-name,
+.report-team-name,
+.set-team-name,
+.board-team-name,
+.winner-btn-name,
+.player-hero-text h1,
+.mini-set,
+.team-pill {
+  text-transform: uppercase;
+}

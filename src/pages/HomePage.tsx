@@ -146,7 +146,7 @@ function CurrentSessionCard({ session, isActive }: { session: Session; isActive:
               <p>
                 {session.teams.length < 2
                   ? 'Crea al menos dos equipos para empezar a jugar.'
-                  : 'Crea un partido y registra el marcador de cada set.'}
+                  : 'Crea un partido y toca el equipo que gana cada set.'}
               </p>
             </div>
           </div>
@@ -288,7 +288,7 @@ export function HomePage() {
                   <span className="step-num">3</span>
                   <div>
                     <strong>Equipos, partidos y sets</strong>
-                    <p>Genera equipos, registra resultados, cambios y consulta las estadísticas.</p>
+                    <p>Arma equipos, marca quién gana cada set y consulta las estadísticas.</p>
                   </div>
                 </li>
               </ol>

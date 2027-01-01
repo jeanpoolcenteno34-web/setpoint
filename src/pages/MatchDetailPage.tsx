@@ -2,10 +2,8 @@ import {
   ArrowLeft,
   ArrowLeftRight,
   Check,
-  ChevronDown,
   Pencil,
   Plus,
-  Save,
   Swords,
   Trash2,
   TriangleAlert,
@@ -13,11 +11,11 @@ import {
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { SubstitutionModal } from '../components/SubstitutionModal';
-import { formatDateTime, fromDateTimeLocalValue, formatTime, toDateTimeLocalValue } from '../domain/dates';
-import { getPlayedSets, isPlayedSet, matchOutcome, setHasScore, setWinnerSide } from '../domain/stats';
+import { formatDateTime, formatTime } from '../domain/dates';
+import { getPlayedSets, isPlayedSet, matchOutcome, setWinnerSide } from '../domain/stats';
 import { teamColor } from '../domain/teams';
 import type { Match, MatchSet, Session, SessionTeam } from '../domain/types';
-import { validateLineups, validateSetScore } from '../domain/validation';
+import { validateLineups } from '../domain/validation';
 import { addSet, deleteMatch, deleteSet, saveSetOutcome, updateLineup, updateMatchInfo } from '../services/matchService';
 import { EmptyState, InlineNote, LoadingBlock, PlayerAvatar } from '../ui/components';
 import { useConfirm, useToast } from '../ui/feedback';
@@ -38,23 +36,18 @@ function EditMatchModal({
   match: Match;
 }) {
   const { success } = useToast();
-  const [name, setName] = useState(match.name);
-  const [when, setWhen] = useState(toDateTimeLocalValue(match.scheduledAt));
-  const [observations, setObservations] = useState(match.observations ?? '');
+  const [name, setName] = useState(match.name.toUpperCase());
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!open) return;
-    setName(match.name);
-    setWhen(toDateTimeLocalValue(match.scheduledAt));
-    setObservations(match.observations ?? '');
+    setName(match.name.toUpperCase());
     setError(null);
     setBusy(false);
-  }, [open, match.name, match.scheduledAt, match.observations]);
+  }, [open, match.name]);
 
-  const changed =
-    name.trim() !== match.name || when !== toDateTimeLocalValue(match.scheduledAt) || observations.trim() !== (match.observations ?? '');
+  const changed = name.trim().toUpperCase() !== match.name.toUpperCase();
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -63,18 +56,14 @@ function EditMatchModal({
       setError('El partido necesita un nombre.');
       return;
     }
-    if (!when) {
-      setError('Indica la fecha y hora del partido.');
-      return;
-    }
     setBusy(true);
     try {
       await updateMatchInfo(session.id, match.id, {
         name: name.trim(),
-        scheduledAt: fromDateTimeLocalValue(when),
-        observations,
+        scheduledAt: match.scheduledAt,
+        observations: match.observations ?? '',
       });
-      success('Datos del partido actualizados.');
+      success('Nombre actualizado.');
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo actualizar el partido.');
@@ -114,32 +103,7 @@ function EditMatchModal({
             maxLength={50}
           />
         </div>
-        <div className="field">
-          <label htmlFor="em-when">Fecha y hora</label>
-          <input
-            id="em-when"
-            className="input"
-            type="datetime-local"
-            value={when}
-            onChange={(e) => {
-              setWhen(e.target.value);
-              setError(null);
-            }}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="em-obs">Observaciones</label>
-          <textarea
-            id="em-obs"
-            className="input textarea"
-            rows={3}
-            maxLength={300}
-            value={observations}
-            onChange={(e) => setObservations(e.target.value)}
-            placeholder="Notas del partido…"
-          />
-        </div>
-        <p className="field-hint">Los sets se agregan o eliminan individualmente desde el detalle del partido.</p>
+        <p className="field-hint">Los sets se agregan o eliminan desde esta misma pantalla, tocando el equipo ganador.</p>
         {error && (
           <InlineNote tone="danger" icon={<TriangleAlert size={18} />}>
             {error}
@@ -325,62 +289,25 @@ function SetCard({
   const { success, error: toastError } = useToast();
   const confirm = useConfirm();
 
-  const [aText, setAText] = useState(set.scoreA === null ? '' : String(set.scoreA));
-  const [bText, setBText] = useState(set.scoreB === null ? '' : String(set.scoreB));
-  const [winner, setWinner] = useState<'A' | 'B' | null>(setWinnerSide(set));
-  const [showScore, setShowScore] = useState(setHasScore(set));
   const [localError, setLocalError] = useState<string | null>(null);
   const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
 
-  useEffect(() => {
-    setAText(set.scoreA === null ? '' : String(set.scoreA));
-    setBText(set.scoreB === null ? '' : String(set.scoreB));
-    setWinner(setWinnerSide(set));
-    setShowScore(setHasScore(set));
-    setLocalError(null);
-  }, [set.scoreA, set.scoreB, set.winnerSide, set.id]);
-
   const played = isPlayedSet(set);
-  const aNum = aText === '' ? null : Number(aText);
-  const bNum = bText === '' ? null : Number(bText);
-  const scoreComplete = aNum !== null && bNum !== null;
-  const scoreValid = scoreComplete && validateSetScore(aNum as number, bNum as number) === null;
-  const scoreWinner: 'A' | 'B' | null = scoreValid ? ((aNum as number) > (bNum as number) ? 'A' : 'B') : null;
-  const effectiveWinner = showScore && scoreWinner ? scoreWinner : winner;
-  const resultChanged =
-    effectiveWinner !== setWinnerSide(set) ||
-    (showScore ? aNum !== set.scoreA || bNum !== set.scoreB : set.scoreA !== null || set.scoreB !== null) ||
-    !set.played;
   const winnerSide = played ? setWinnerSide(set) : null;
 
   const nameOf = (id: string) => session.participants.find((p) => p.playerId === id)?.name ?? 'Jugador';
 
-  const save = async () => {
+  // Toque simple: al tocar el equipo ganador, el set se guarda de inmediato.
+  const chooseWinner = async (side: 'A' | 'B') => {
+    if (busy !== null) return;
+    if (played && winnerSide === side) return;
     setLocalError(null);
-    if (showScore) {
-      if (aNum === null || bNum === null) {
-        setLocalError('Completa ambos puntos o usa solo el equipo ganador.');
-        return;
-      }
-      const err = validateSetScore(aNum, bNum);
-      if (err) {
-        setLocalError(err);
-        return;
-      }
-    } else if (!winner) {
-      setLocalError('Selecciona el equipo que ganó el set.');
-      return;
-    }
     setBusy('save');
     try {
-      await saveSetOutcome(session.id, match.id, set.id, {
-        winnerSide: winner,
-        scoreA: showScore ? aNum : null,
-        scoreB: showScore ? bNum : null,
-      });
-      success(played ? `Resultado del Set ${set.number} corregido.` : `Set ${set.number} registrado.`);
+      await saveSetOutcome(session.id, match.id, set.id, { winnerSide: side, scoreA: null, scoreB: null });
+      success(played ? `Set ${set.number} corregido.` : `Set ${set.number}: ganó ${side === 'A' ? teamA?.name ?? 'Equipo A' : teamB?.name ?? 'Equipo B'}.`);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'No se pudo guardar el resultado.';
+      const msg = e instanceof Error ? e.message : 'No se pudo guardar el ganador.';
       setLocalError(msg);
       toastError(msg);
     } finally {
@@ -420,16 +347,9 @@ function SetCard({
           <h3 className="set-title">Set {set.number}</h3>
           <span className={`chip ${played ? 'chip-info' : 'chip-neutral'}`}>
             {played
-              ? setHasScore(set)
-                ? `Finalizado · ${set.scoreA}–${set.scoreB}`
-                : `Finalizado · Ganó ${winnerSide === 'A' ? teamA?.name ?? 'A' : teamB?.name ?? 'B'}`
-              : 'Pendiente'}
+              ? `GANÓ ${winnerSide === 'A' ? teamA?.name ?? 'EQUIPO A' : teamB?.name ?? 'EQUIPO B'}`
+              : 'POR JUGAR'}
           </span>
-          {winnerSide && (
-            <span className="set-winner" style={{ color: winnerSide === 'A' ? colorA.text : colorB.text }}>
-              Gana {winnerSide === 'A' ? teamA?.name ?? 'Equipo A' : teamB?.name ?? 'Equipo B'}
-            </span>
-          )}
         </div>
         <button
           type="button"
@@ -444,28 +364,22 @@ function SetCard({
       </header>
 
       <div className="set-result-box">
-        <span className="field-label">¿Quién ganó este set?</span>
+        <span className="field-label">¿Quién ganó este set? Toca el equipo ganador.</span>
         <div className="winner-pick">
           {(['A', 'B'] as const).map((side) => {
             const team = side === 'A' ? teamA : teamB;
             const color = side === 'A' ? colorA : colorB;
-            const active = effectiveWinner === side;
+            const active = winnerSide === side;
             return (
               <button
                 key={side}
                 type="button"
                 className={`winner-btn${active ? ' is-active' : ''}`}
                 style={active ? { borderColor: color.solid, background: color.soft, color: color.text } : undefined}
-                onClick={() => {
-                  setWinner(side);
-                  // Si había marcador, el nuevo ganador lo invalida: se guarda
-                  // como set solo con ganador y se ocultan los puntos.
-                  setShowScore(false);
-                  setAText('');
-                  setBText('');
-                  setLocalError(null);
-                }}
+                onClick={() => void chooseWinner(side)}
+                disabled={busy !== null}
                 aria-pressed={active}
+                aria-label={`Marcar a ${team?.name ?? `Equipo ${side}`} como ganador del Set ${set.number}`}
               >
                 <span className="team-dot" style={{ background: color.solid }} />
                 <span className="winner-btn-name">{team?.name ?? `Equipo ${side}`}</span>
@@ -474,85 +388,9 @@ function SetCard({
             );
           })}
         </div>
-
-        <button
-          type="button"
-          className="score-toggle"
-          onClick={() => setShowScore((v) => !v)}
-          aria-expanded={showScore}
-        >
-          <ChevronDown size={15} className={showScore ? 'is-open' : ''} />
-          {showScore ? 'Ocultar marcador (opcional)' : 'Agregar marcador numérico (opcional)'}
-        </button>
-
-        {showScore && (
-          <div className="set-score-row">
-            <div className="set-score-team">
-              <span className="set-team-name">
-                <span className="team-dot" style={{ background: colorA.solid }} />
-                {teamA?.name ?? 'Equipo A'}
-              </span>
-              <input
-                className="score-input"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                maxLength={2}
-                value={aText}
-                onChange={(e) => {
-                  setAText(e.target.value.replace(/\D/g, '').slice(0, 2));
-                  setLocalError(null);
-                }}
-                aria-label={`Marcador de ${teamA?.name ?? 'Equipo A'} en el Set ${set.number}`}
-                placeholder="–"
-              />
-            </div>
-            <span className="set-score-colon" aria-hidden="true">
-              :
-            </span>
-            <div className="set-score-team is-right">
-              <span className="set-team-name">
-                {teamB?.name ?? 'Equipo B'}
-                <span className="team-dot" style={{ background: colorB.solid }} />
-              </span>
-              <input
-                className="score-input"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                maxLength={2}
-                value={bText}
-                onChange={(e) => {
-                  setBText(e.target.value.replace(/\D/g, '').slice(0, 2));
-                  setLocalError(null);
-                }}
-                aria-label={`Marcador de ${teamB?.name ?? 'Equipo B'} en el Set ${set.number}`}
-                placeholder="–"
-              />
-            </div>
-          </div>
-        )}
-
-        <div className="set-save-row">
-          <button
-            type="button"
-            className="btn btn-primary set-save-btn"
-            onClick={() => void save()}
-            disabled={busy !== null || !resultChanged || !effectiveWinner}
-          >
-            <Save size={16} />
-            <span>
-              {busy === 'save'
-                ? 'Guardando…'
-                : played
-                  ? resultChanged
-                    ? 'Guardar corrección'
-                    : 'Resultado guardado'
-                  : 'Guardar set'}
-            </span>
-          </button>
-          {!showScore && (
-            <span className="field-hint">Solo se guardará el equipo ganador, sin puntos.</span>
-          )}
-        </div>
+        <p className="field-hint">
+          {busy === 'save' ? 'Guardando…' : played ? 'Si te equivocaste, toca el otro equipo y se corrige solo.' : 'Sin puntajes: solo se guarda quién ganó.'}
+        </p>
       </div>
 
       {localError && (
@@ -793,7 +631,7 @@ export function MatchDetailPage() {
         <div>
           <h2 className="section-heading">Sets del partido</h2>
           <p className="muted small">
-            Guarda el marcador de cada set. Puedes corregirlo después: cada corrección queda en Incidencias.
+            Toca el equipo que gana cada set. Si te equivocas, toca el otro equipo y se corrige solo.
           </p>
         </div>
         <button
@@ -810,7 +648,7 @@ export function MatchDetailPage() {
         <EmptyState
           icon={<Swords size={28} />}
           title="Este partido no tiene sets"
-          text="Agrega al menos un set para poder registrar el marcador y las alineaciones."
+          text="Agrega al menos un set para marcar quién gana."
         >
           <button type="button" className="btn btn-primary" onClick={() => void handleAddSet()} disabled={addingSet}>
             <Plus size={17} /> Agregar primer set

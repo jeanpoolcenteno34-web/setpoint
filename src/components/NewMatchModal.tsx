@@ -1,14 +1,18 @@
 import { ArrowLeftRight, TriangleAlert, Users } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { atTimeOnDate, fromDateTimeLocalValue, toDateTimeLocalValue } from '../domain/dates';
 import type { Session } from '../domain/types';
 import { validateLineups, validateMatchRosters } from '../domain/validation';
 import { createMatch } from '../services/matchService';
-import { InlineNote, Stepper, TeamPill } from '../ui/components';
+import { InlineNote, TeamPill } from '../ui/components';
 import { useToast } from '../ui/feedback';
 import { Modal } from '../ui/Modal';
 
+/**
+ * Crear partido, versión simple: solo se eligen los dos equipos.
+ * El nombre (PARTIDO N), la fecha/hora (ahora) y el set único (1) son automáticos.
+ * Si se necesita otro set, se agrega después desde el detalle del partido.
+ */
 export function NewMatchModal({
   open,
   onClose,
@@ -21,12 +25,8 @@ export function NewMatchModal({
   const navigate = useNavigate();
   const { success } = useToast();
 
-  const [name, setName] = useState('');
-  const [scheduledAt, setScheduledAt] = useState('');
   const [teamAId, setTeamAId] = useState('');
   const [teamBId, setTeamBId] = useState('');
-  const [setsCount, setSetsCount] = useState(2);
-  const [observations, setObservations] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -34,16 +34,12 @@ export function NewMatchModal({
 
   useEffect(() => {
     if (!open) return;
-    setName(`Partido ${session.matches.length + 1}`);
-    setScheduledAt(toDateTimeLocalValue(atTimeOnDate(session.date)));
     setTeamAId(teams[0]?.id ?? '');
     setTeamBId(teams[1]?.id ?? '');
-    setSetsCount(2);
-    setObservations('');
     setError(null);
     setBusy(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, session.id, session.matches.length, session.date]);
+  }, [open, session.id]);
 
   const teamA = teams.find((t) => t.id === teamAId);
   const teamB = teams.find((t) => t.id === teamBId);
@@ -64,16 +60,8 @@ export function NewMatchModal({
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!name.trim()) {
-      setError('Escribe un nombre para el partido.');
-      return;
-    }
     if (!teamAId || !teamBId) {
-      setError('Selecciona los dos equipos que jugarán.');
-      return;
-    }
-    if (!scheduledAt) {
-      setError('Indica la fecha y hora del partido.');
+      setError('Elige los dos equipos.');
       return;
     }
     if (liveError) {
@@ -83,14 +71,13 @@ export function NewMatchModal({
     setBusy(true);
     try {
       const match = await createMatch(session.id, {
-        name: name.trim(),
-        scheduledAt: fromDateTimeLocalValue(scheduledAt),
+        name: `PARTIDO ${session.matches.length + 1}`,
+        scheduledAt: new Date().toISOString(),
         teamAId,
         teamBId,
-        setsCount,
-        observations: observations.trim() || undefined,
+        setsCount: 1,
       });
-      success(`Partido «${match.name}» creado con ${match.sets.length} set${match.sets.length === 1 ? '' : 's'}.`);
+      success(`«${match.name}» creado. Toca el equipo que gane el set.`);
       onClose();
       navigate(`/sesion/${session.id}/partido/${match.id}`);
     } catch (err) {
@@ -105,7 +92,7 @@ export function NewMatchModal({
       open={open}
       onClose={onClose}
       title="Nuevo partido"
-      subtitle="Cada set se crea pendiente con la alineación actual de cada equipo."
+      subtitle="Elige los dos equipos. El set se crea listo para marcar quién gana."
       size="md"
       footer={
         teams.length >= 2 ? (
@@ -134,43 +121,12 @@ export function NewMatchModal({
         </InlineNote>
       ) : (
         <form id="new-match-form" className="form-stack" onSubmit={submit}>
-          <div className="form-grid-2">
-            <div className="field">
-              <label htmlFor="nm-name">Nombre del partido</label>
-              <input
-                id="nm-name"
-                className="input"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  setError(null);
-                }}
-                maxLength={50}
-                placeholder="Ej.: Partido 1"
-                autoComplete="off"
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="nm-when">Fecha y hora</label>
-              <input
-                id="nm-when"
-                className="input"
-                type="datetime-local"
-                value={scheduledAt}
-                onChange={(e) => {
-                  setScheduledAt(e.target.value);
-                  setError(null);
-                }}
-              />
-            </div>
-          </div>
-
           <div className="field">
-            <span className="field-label">Equipos enfrentados</span>
+            <span className="field-label">¿Quiénes juegan?</span>
             <div className="versus-picker">
               <div className="field">
                 <label htmlFor="nm-team-a" className="field-mini-label">
-                  Equipo A (lado izquierdo)
+                  Equipo 1
                 </label>
                 <select
                   id="nm-team-a"
@@ -193,7 +149,7 @@ export function NewMatchModal({
               </button>
               <div className="field">
                 <label htmlFor="nm-team-b" className="field-mini-label">
-                  Equipo B (lado derecho)
+                  Equipo 2
                 </label>
                 <select
                   id="nm-team-b"
@@ -215,7 +171,7 @@ export function NewMatchModal({
             {teamA && teamB && !liveError && (
               <div className="versus-preview">
                 <TeamPill name={teamA.name} colorIndex={teamA.colorIndex} size="sm" />
-                <span className="versus-word">vs</span>
+                <span className="versus-word">VS</span>
                 <TeamPill name={teamB.name} colorIndex={teamB.colorIndex} size="sm" />
               </div>
             )}
@@ -224,26 +180,7 @@ export function NewMatchModal({
                 {liveError}
               </InlineNote>
             )}
-          </div>
-
-          <div className="form-grid-2">
-            <div className="field">
-              <span className="field-label">Cantidad de sets</span>
-              <Stepper value={setsCount} onChange={setSetsCount} min={1} max={9} ariaLabel="Cantidad de sets" />
-              <p className="field-hint">Puedes agregar o quitar sets después desde el detalle del partido.</p>
-            </div>
-            <div className="field">
-              <label htmlFor="nm-obs">Observaciones (opcional)</label>
-              <textarea
-                id="nm-obs"
-                className="input textarea"
-                rows={2}
-                maxLength={300}
-                value={observations}
-                onChange={(e) => setObservations(e.target.value)}
-                placeholder="Ej.: cancha 2, arbitraje…"
-              />
-            </div>
+            <p className="field-hint">Si hay 3 equipos, crea partidos por turnos: este partido es solo entre estos dos.</p>
           </div>
 
           {error && (

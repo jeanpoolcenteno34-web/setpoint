@@ -14,7 +14,7 @@ export interface VenueInput {
 }
 
 export function validateVenueInput(input: VenueInput): string {
-  const name = cleanName(input.name);
+  const name = cleanName(input.name).toUpperCase();
   assert(name.length >= 2, 'Escribe el nombre del lugar (mínimo 2 caracteres).');
   assert(name.length <= 60, 'El nombre del lugar no puede superar los 60 caracteres.');
   if (input.pricingMode === 'hourly') {

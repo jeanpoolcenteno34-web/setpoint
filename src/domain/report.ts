@@ -98,10 +98,9 @@ export function buildReportText(session: Session): string {
       lines.push(`  ${result}`);
       for (const s of played) {
         const w = setWinnerSide(s);
-        const score = s.scoreA !== null && s.scoreB !== null ? `${s.scoreA}–${s.scoreB}` : `ganó ${w === 'A' ? a : b}`;
         const winners = w === 'A' ? s.lineupA : s.lineupB;
         const losers = w === 'A' ? s.lineupB : s.lineupA;
-        lines.push(`  Set ${s.number}: ${score}`);
+        lines.push(`  Set ${s.number}: ganó ${w === 'A' ? a : b}`);
         lines.push(`    Ganadores: ${winners.map((id) => nameOf(session, id)).join(', ') || '—'}`);
         lines.push(`    Perdedores: ${losers.map((id) => nameOf(session, id)).join(', ') || '—'}`);
       }

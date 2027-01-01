@@ -316,7 +316,7 @@ describe('equipos, partidos, sets, sustituciones y estadísticas', () => {
   it('nuevo jugador desde la sesión, equipos generados y edición de plantilla', async () => {
     const { s } = await setup();
     const created = await addNewPlayerToSession(s.id, '  Nuevo   Jugador ');
-    expect(created.player.name).toBe('Nuevo Jugador');
+    expect(created.player.name).toBe('NUEVO JUGADOR');
     await expect(addNewPlayerToSession(s.id, 'nuevo jugador')).rejects.toThrow(/Ya existe/);
     const { player } = await addNewPlayerToSession(s.id, 'Nuevo Jugadr', { allowSimilar: true });
     expect(player.id).not.toBe(created.player.id);
@@ -330,7 +330,7 @@ describe('equipos, partidos, sets, sustituciones y estadísticas', () => {
     expect(saved).toHaveLength(2);
     const after = await getSession(s.id);
     // los equipos anteriores no usados en partidos se reemplazaron
-    expect(after.teams.map((t) => t.name).sort()).toEqual(['Equipo A', 'Equipo B']);
+    expect(after.teams.map((t) => t.name).sort()).toEqual(['EQUIPO A', 'EQUIPO B']);
     expect(after.incidents.some((i) => i.type === 'teams_generated')).toBe(true);
 
     // Editar plantilla actualizando sets pendientes de un partido
@@ -345,7 +345,7 @@ describe('equipos, partidos, sets, sustituciones y estadísticas', () => {
       { updatePendingLineups: true }
     );
     const updated = await getSession(s.id);
-    expect(updated.teams.find((t) => t.id === teamA.id)!.name).toBe('Las Panteras');
+    expect(updated.teams.find((t) => t.id === teamA.id)!.name).toBe('LAS PANTERAS');
     expect(updated.matches.find((m) => m.id === match.id)!.sets[0].lineupA).toEqual([teamA.playerIds[0], fifth]);
     expect(updated.incidents.some((i) => i.type === 'team_updated')).toBe(true);
 

@@ -164,7 +164,7 @@ export function StatsPage() {
             text={
               filtered.length === 0
                 ? 'No hay sesiones en el periodo seleccionado. Cambia de periodo o crea una sesión nueva para empezar a competir.'
-                : 'Las sesiones de este periodo todavía no tienen partidos con resultado para esta métrica. Registra marcadores o prueba con «Participaciones».'
+                : 'Las sesiones de este periodo todavía no tienen partidos con resultado para esta métrica. Registra ganadores de sets o prueba con «Participaciones».'
             }
             compact
           />

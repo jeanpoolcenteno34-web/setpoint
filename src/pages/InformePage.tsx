@@ -399,11 +399,7 @@ export function InformePage() {
                             <li key={s.id} className="report-set">
                               <div className="report-set-head">
                                 <strong>Set {s.number}</strong>
-                                <span>
-                                  {s.scoreA !== null && s.scoreB !== null
-                                    ? `${s.scoreA} – ${s.scoreB}`
-                                    : `Ganó ${winnerTeam}`}
-                                </span>
+                                <span>Ganó {winnerTeam}</span>
                               </div>
                               <div className="report-set-teams">
                                 <span className="report-set-side is-win">

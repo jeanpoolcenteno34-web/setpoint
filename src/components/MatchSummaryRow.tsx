@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatTime } from '../domain/dates';
-import { getPlayedSets, matchOutcome } from '../domain/stats';
+import { getPlayedSets, matchOutcome, setWinnerSide } from '../domain/stats';
 import { teamColor } from '../domain/teams';
 import type { Match, Session } from '../domain/types';
 
@@ -45,11 +45,15 @@ export function MatchSummaryRow({
       </div>
       {played.length > 0 && (
         <div className="match-sets-line">
-          {played.map((s) => (
-            <span key={s.id} className="mini-set">
-              Set {s.number}: {s.scoreA}–{s.scoreB}
-            </span>
-          ))}
+          {played.map((s) => {
+            const w = setWinnerSide(s);
+            const winnerName = w === 'A' ? teamA?.name ?? 'Equipo A' : teamB?.name ?? 'Equipo B';
+            return (
+              <span key={s.id} className="mini-set">
+                Set {s.number}: ganó {winnerName}
+              </span>
+            );
+          })}
         </div>
       )}
       <div className="match-row-foot">
