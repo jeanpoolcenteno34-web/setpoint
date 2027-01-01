@@ -65,7 +65,7 @@ La app es **local-first**: sin configurar nada, todos los datos viven en Indexed
 1. Crear un proyecto gratuito en [Supabase](https://supabase.com).
 2. Ejecutar el SQL de `supabase/schema.sql` en el editor SQL (crea la tabla `sync_rows`, RLS para usuarios autenticados y la función RPC de push con control de versiones).
 3. Crear las dos cuentas de administrador (desde *Authentication → Users* del panel, o desde la propia tarjeta de Configuración).
-4. En cada celular: **Configuración → Sincronización en la nube**, pegar la URL del proyecto y la clave anónima (`anon public`), e iniciar sesión con la misma cuenta (o cuentas distintas: la política RLS actual permite a cualquier usuario autenticado del proyecto compartir los datos; es un espacio privado con solo esas cuentas).
+4. La app ya trae integradas la URL del proyecto y la clave pública (`anon`/`publishable`), así que en cada celular solo hay que **iniciar sesión una vez** en **Configuración → Sincronización en la nube** (sin pegar claves): la sesión queda permanente, la sincronización arranca sola al abrir la app y cada persona puede cambiar su contraseña desde la misma tarjeta. Ambas cuentas comparten los datos (la política RLS solo autoriza a los correos dados de alta en `app_members`).
 
 El motor (`src/services/cloud/`) mantiene una **cola outbox en IndexedDB**, reintenta al recuperar conexión, hace pull incremental y resuelve conflictos por versión optimista: los documentos simples usan el más reciente y las sesiones se fusionan uniendo participantes, equipos, partidos, sets e incidencias por ID. Las copias de seguridad JSON siguen existiendo como respaldo adicional.
 

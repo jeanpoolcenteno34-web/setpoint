@@ -148,24 +148,28 @@ on conflict (user_id) do nothing;
 
 ---
 
-## 5. Pegar los datos en SetPoint y hacer la primera sincronización
+## 5. Primera sincronización en SetPoint (solo iniciar sesión)
 
-En **cada celular**:
+La app ya trae integradas la URL del proyecto y la clave pública (`anon`), así que en
+**cada celular** lo único que hay que hacer una vez es iniciar sesión:
 
 1. Abre SetPoint y entra a **Configuración**.
-2. Busca la tarjeta **“Sincronización en la nube”**.
-3. Pega:
-   - En **URL del proyecto**, la Project URL (`https://...supabase.co`).
-   - En **Clave anónima**, la clave `anon`/`public`/`publishable`.
-4. Pulsa **Guardar y activar**.
-   - La app guarda la configuración y prepara todos los datos existentes para
-     subirlos en la primera sesión (carga inicial).
-5. En el formulario de acceso escribe el correo y la contraseña de **ese celular**:
+2. Busca la tarjeta **“Sincronización en la nube”**: verás directamente el formulario
+   de acceso (ya no hay que pegar URL ni clave).
+3. Escribe el correo y la contraseña de **ese celular**:
    - Celular 1: cuenta de la mamá.
    - Celular 2: cuenta del usuario.
-6. Pulsa **Iniciar sesión**.
-7. Verás el estado **“Sincronizando…”** y luego **“Sincronizado”** con la hora de la
+4. Pulsa **Iniciar sesión**.
+5. Verás el estado **“Sincronizando…”** y luego **“Sincronizado”** con la hora de la
    última sincronización.
+
+La sesión queda iniciada de forma permanente en ese dispositivo (se restaura sola al
+abrir la app) y la sincronización parte automáticamente sin abrir Configuración. Cada
+persona puede cambiar su contraseña desde la misma tarjeta (**Cambiar contraseña**).
+
+> Solo si algún día cambias de proyecto Supabase tendrías que actualizar los valores
+> integrados en `src/services/cloud/config.ts` y volver a publicar; el formulario de
+> URL/clave ya no se muestra porque la configuración viene incluida.
 
 ### Orden recomendado para el primer uso entre dos celulares
 

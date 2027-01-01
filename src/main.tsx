@@ -45,6 +45,12 @@ function Root() {
       try {
         const settings = await loadSettings();
         if (cancelled) return;
+        // Sincronización automática al abrir la app (carga diferida: no bloquea
+        // el arranque ni el bloqueo por PIN). Si ya hay sesión guardada, el
+        // motor la restaura y sincroniza solo.
+        void import('./services/cloud/engine')
+          .then((m) => m.cloudSync.bootstrap())
+          .catch(() => undefined);
         const pinRequired = isPinEnabled(settings);
         let alreadyUnlocked = false;
         try {

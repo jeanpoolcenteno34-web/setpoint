@@ -17,6 +17,7 @@ import type { Session, SyncEntityName, SyncQueueOp } from '../../domain/types';
 import { getSettings, updateSettings } from '../settingsService';
 import { newId } from '../common';
 import { registerSyncHooks } from './hooks';
+import { effectiveCloudConfig } from './config';
 import { mergeEntity } from './merge';
 import {
   enqueueUpsert,
@@ -237,12 +238,13 @@ class CloudSyncEngine {
         online: getOnline(),
       });
 
-      if (!settings.cloudUrl || !settings.cloudAnonKey) {
+      const cfg = effectiveCloudConfig(settings);
+      if (!cfg.url || !cfg.key) {
         this.setState({ phase: 'unconfigured' });
         return;
       }
 
-      this.configureClient(settings.cloudUrl, settings.cloudAnonKey);
+      this.configureClient(cfg.url, cfg.key);
       this.listenAuthChanges();
 
       const sessionResult = await this.client!.auth.getSession();
@@ -550,6 +552,22 @@ class CloudSyncEngine {
     const { data, error } = await client.auth.signUp({ email: email.trim(), password });
     if (error) throw new Error(authErrorMessage(error));
     return { needsConfirmation: !data.session };
+  }
+
+  /** Cambia la contraseña de la cuenta con sesión iniciada (updateUser). */
+  async changePassword(newPassword: string): Promise<void> {
+    if (!this.client) {
+      await this.bootstrap();
+    }
+    const client = this.client;
+    if (!client) throw new Error('Primero inicia sesión.');
+    if (!newPassword || newPassword.length < 6) {
+      throw new Error('La contraseña debe tener al menos 6 caracteres.');
+    }
+    const { error } = await client.auth.updateUser({ password: newPassword });
+    if (error) {
+      throw new Error('No se pudo cambiar la contraseña. Inténtalo de nuevo.');
+    }
   }
 
   async signOut(): Promise<void> {

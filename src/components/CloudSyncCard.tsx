@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { cloudSync, type CloudState } from '../services/cloud/engine';
+import { DEFAULT_CLOUD_ANON_KEY, DEFAULT_CLOUD_URL } from '../services/cloud/config';
 import { useToast } from '../ui/feedback';
 import { useSettings } from '../ui/hooks';
 
@@ -460,6 +461,38 @@ function SessionPanel({ cloud }: { cloud: CloudState }) {
     }
   };
 
+  const [pwNew, setPwNew] = useState('');
+  const [pwConfirm, setPwConfirm] = useState('');
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pwError, setPwError] = useState<string | null>(null);
+  const [pwOk, setPwOk] = useState(false);
+
+  const handleChangePassword = async (e: FormEvent) => {
+    e.preventDefault();
+    setPwError(null);
+    setPwOk(false);
+    if (pwNew.length < 6) {
+      setPwError('La contraseña debe tener al menos 6 caracteres.');
+      return;
+    }
+    if (pwNew !== pwConfirm) {
+      setPwError('La confirmación no coincide con la contraseña nueva.');
+      return;
+    }
+    setPwBusy(true);
+    try {
+      await cloudSync.changePassword(pwNew);
+      setPwNew('');
+      setPwConfirm('');
+      setPwOk(true);
+      toast.success('Contraseña cambiada. Guárdala en un lugar seguro.');
+    } catch (err) {
+      setPwError(err instanceof Error ? err.message : 'No se pudo cambiar la contraseña.');
+    } finally {
+      setPwBusy(false);
+    }
+  };
+
   return (
     <div className="cloud-session">
       <div className="cloud-account">
@@ -540,6 +573,64 @@ function SessionPanel({ cloud }: { cloud: CloudState }) {
         </button>
       </div>
 
+      <details className="cloud-details">
+        <summary>Cambiar contraseña</summary>
+        <form className="cloud-form" onSubmit={(e) => void handleChangePassword(e)} noValidate>
+          <div className="cloud-grid">
+            <SecretInput
+              id="cloud-new-pass"
+              label="Contraseña nueva"
+              value={pwNew}
+              onChange={(v) => {
+                setPwNew(v);
+                setPwError(null);
+                setPwOk(false);
+              }}
+              placeholder="Mínimo 6 caracteres"
+              autoComplete="new-password"
+              disabled={pwBusy}
+            />
+            <SecretInput
+              id="cloud-confirm-pass"
+              label="Confirmar contraseña"
+              value={pwConfirm}
+              onChange={(v) => {
+                setPwConfirm(v);
+                setPwError(null);
+                setPwOk(false);
+              }}
+              placeholder="Repite la contraseña nueva"
+              autoComplete="new-password"
+              disabled={pwBusy}
+            />
+          </div>
+
+          {pwError ? (
+            <div className="cloud-error" role="alert">
+              <TriangleAlert size={16} aria-hidden="true" />
+              <span>{pwError}</span>
+            </div>
+          ) : null}
+          {pwOk ? (
+            <div className="cloud-confirm" role="status">
+              <CircleCheck size={16} aria-hidden="true" />
+              <span>Contraseña cambiada. Tu sesión sigue iniciada en este dispositivo.</span>
+            </div>
+          ) : null}
+
+          <div className="cloud-actions">
+            <button type="submit" className="btn btn-secondary btn-sm" disabled={pwBusy || !pwNew || !pwConfirm}>
+              {pwBusy ? (
+                <LoaderCircle size={15} className="cloud-spin" aria-hidden="true" />
+              ) : (
+                <ShieldCheck size={15} aria-hidden="true" />
+              )}
+              {pwBusy ? 'Cambiando…' : 'Cambiar contraseña'}
+            </button>
+          </div>
+        </form>
+      </details>
+
       <p className="cloud-hint cloud-footnote">
         <ShieldCheck size={14} aria-hidden="true" />
         <span>Tus datos siguen funcionando sin Internet. La sincronización es automática con Wi-Fi o datos móviles.</span>
@@ -558,7 +649,11 @@ export function CloudSyncCard() {
     void cloudSync.bootstrap();
   }, []);
 
-  const configured = Boolean(settings?.cloudUrl && settings?.cloudAnonKey);
+  // Configurado si la persona guardó sus valores o si la app ya trae los
+  // públicos integrados (caso normal: solo hay que iniciar sesión una vez).
+  const configured =
+    Boolean(settings?.cloudUrl && settings?.cloudAnonKey) ||
+    Boolean(DEFAULT_CLOUD_URL && DEFAULT_CLOUD_ANON_KEY);
   const headerOff = !configured || !cloud.email || cloud.phase === 'offline';
 
   return (
