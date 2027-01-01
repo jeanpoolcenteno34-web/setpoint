@@ -225,6 +225,15 @@
   padding: 8px 14px 16px;
   flex: 1;
   overflow-y: auto;
+  /* Sin barra de desplazamiento visible (sigue deslizando con rueda/táctil). */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 .sidebar-foot {
