@@ -19,7 +19,6 @@ import { PlayersPage } from './pages/PlayersPage';
 import { SessionLayout } from './pages/SessionLayout';
 import { SessionResumenPage } from './pages/SessionResumenPage';
 import { SettingsPage } from './pages/SettingsPage';
-import { StatsPage } from './pages/StatsPage';
 import { VenuesPage } from './pages/VenuesPage';
 import { AppShell } from './ui/AppShell';
 import { EmptyState, LoadingBlock } from './ui/components';
@@ -82,7 +81,7 @@ export function App() {
 
           <Route path="jugadores" element={<PlayersPage />} />
           <Route path="jugadores/:playerId" element={<PlayerDetailPage />} />
-          <Route path="estadisticas" element={<StatsPage />} />
+          <Route path="estadisticas" element={<Navigate to="/" replace />} />
 
           <Route path="mas" element={<MorePage />} />
           <Route path="lugares" element={<VenuesPage />} />

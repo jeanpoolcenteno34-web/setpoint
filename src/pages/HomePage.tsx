@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   CalendarDays,
-  ChartNoAxesColumn,
   ChevronRight,
   History,
   Plus,
@@ -288,7 +287,7 @@ export function HomePage() {
                   <span className="step-num">3</span>
                   <div>
                     <strong>Equipos, partidos y sets</strong>
-                    <p>Arma equipos, marca quién gana cada set y consulta las estadísticas.</p>
+                    <p>Arma equipos, marca quién gana cada set y listo.</p>
                   </div>
                 </li>
               </ol>
@@ -316,17 +315,7 @@ export function HomePage() {
                 </span>
                 <span>
                   <strong>Equipos</strong>
-                  <small>Arma o genera equipos</small>
-                </span>
-                <ChevronRight size={17} />
-              </Link>
-              <Link to={`/estadisticas`} className="quick-link">
-                <span className="quick-link-icon tone-result">
-                  <ChartNoAxesColumn size={19} />
-                </span>
-                <span>
-                  <strong>Estadísticas</strong>
-                  <small>Rankings y rendimiento</small>
+                  <small>Arma tus equipos</small>
                 </span>
                 <ChevronRight size={17} />
               </Link>

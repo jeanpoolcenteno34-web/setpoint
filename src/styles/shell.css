@@ -393,7 +393,7 @@
   bottom: 0;
   z-index: 60;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   align-items: stretch;
   height: calc(64px + env(safe-area-inset-bottom));
   padding: 4px 6px env(safe-area-inset-bottom);

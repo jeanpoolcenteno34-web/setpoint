@@ -456,6 +456,21 @@ button.attendance-btn.tone-violet.is-active {
   font-weight: 700;
 }
 
+.bets-scroll {
+  overflow-x: auto;
+}
+
+.bets-table td,
+.bets-table th {
+  white-space: nowrap;
+}
+
+.bets-summary-card .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 /* ------------------------------ Filtros H. ------------------------------ */
 
 .filter-grid {

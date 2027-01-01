@@ -1,7 +1,6 @@
 import {
   BookOpen,
   CalendarDays,
-  ChartNoAxesColumn,
   CircleAlert,
   History,
   House,
@@ -55,7 +54,6 @@ const BOTTOM_NAV: NavItem[] = [
   { to: '/', label: 'Inicio', icon: House, end: true },
   { to: '/sesion', label: 'Sesión', icon: Volleyball, prefixes: ['/sesion'] },
   { to: '/jugadores', label: 'Jugadores', icon: Users, prefixes: ['/jugadores'] },
-  { to: '/estadisticas', label: 'Estadísticas', icon: ChartNoAxesColumn, prefixes: ['/estadisticas'] },
   {
     to: '/mas',
     label: 'Más',
@@ -68,7 +66,6 @@ const SIDEBAR_MAIN: NavItem[] = [
   { to: '/', label: 'Inicio', icon: House, end: true },
   { to: '/sesion', label: 'Sesión', icon: Volleyball, prefixes: ['/sesion'] },
   { to: '/jugadores', label: 'Jugadores', icon: Users, prefixes: ['/jugadores'] },
-  { to: '/estadisticas', label: 'Estadísticas', icon: ChartNoAxesColumn, prefixes: ['/estadisticas'] },
 ];
 
 const SIDEBAR_ORG: NavItem[] = [

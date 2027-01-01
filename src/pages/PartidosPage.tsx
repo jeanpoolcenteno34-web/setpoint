@@ -1,9 +1,11 @@
-import { ArrowLeftRight, Plus, Swords, Users } from 'lucide-react';
+import { ArrowLeftRight, HandCoins, Plus, Swords, Users } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MatchSummaryRow } from '../components/MatchSummaryRow';
 import { NewMatchModal } from '../components/NewMatchModal';
 import { SubstitutionModal } from '../components/SubstitutionModal';
+import { computeBetTotals } from '../domain/bets';
+import { formatSoles } from '../domain/money';
 import { getPlayedSets } from '../domain/stats';
 import { EmptyState } from '../ui/components';
 import { useSessionCtx } from './SessionLayout';
@@ -17,6 +19,8 @@ export function PartidosPage() {
   const withResult = matches.filter((m) => getPlayedSets(m).length > 0).length;
   const totalSets = matches.reduce((acc, m) => acc + m.sets.length, 0);
   const playedSets = matches.reduce((acc, m) => acc + getPlayedSets(m).length, 0);
+  const betTotals = computeBetTotals(session);
+  const nameOf = (id: string) => session.participants.find((p) => p.playerId === id)?.name ?? 'Jugador';
 
   return (
     <div className="session-tab-panel">
@@ -83,11 +87,56 @@ export function PartidosPage() {
         )}
       </section>
 
+      {betTotals.length > 0 && (
+        <section className="card bets-summary-card">
+          <div className="card-head-row">
+            <div>
+              <span className="eyebrow">
+                <HandCoins size={13} /> Apuestas de la sesión
+              </span>
+              <h2 className="card-title">Quién ganó y quién perdió</h2>
+              <p className="card-subtitle">
+                Ordenado de mayor a menor ganancia. Es un registro entre jugadores: no pasa por Caja.
+              </p>
+            </div>
+            <span className="chip chip-info">{betTotals.length} jugadores apostaron</span>
+          </div>
+          <div className="bets-scroll">
+            <table className="report-table bets-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Jugador</th>
+                  <th className="num">Ganó</th>
+                  <th className="num">Perdió</th>
+                  <th className="num">Neto</th>
+                </tr>
+              </thead>
+              <tbody>
+                {betTotals.map((t, i) => (
+                  <tr key={t.playerId}>
+                    <td>{i + 1}</td>
+                    <td>{nameOf(t.playerId)}</td>
+                    <td className="num money-good">{t.wonCents > 0 ? `+${formatSoles(t.wonCents)}` : '—'}</td>
+                    <td className="num money-bad">{t.lostCents > 0 ? `−${formatSoles(t.lostCents)}` : '—'}</td>
+                    <td className={`num ${t.netCents > 0 ? 'money-good' : t.netCents < 0 ? 'money-bad' : 'money-neutral'}`}>
+                      <strong>
+                        {t.netCents > 0 ? `+${formatSoles(t.netCents)}` : t.netCents < 0 ? `−${formatSoles(-t.netCents)}` : formatSoles(0)}
+                      </strong>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
       <div className="info-grid">
         <div className="info-card">
           <strong>Resultados por set</strong>
           <p>
-            Cada set se guarda por separado. Si un jugador solo entra en un set, para las estadísticas cuenta únicamente el
+            Cada set se guarda por separado. Si un jugador solo entra en un set, cuenta únicamente el
             resultado de ese set.
           </p>
         </div>
