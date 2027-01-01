@@ -38,8 +38,12 @@ export default defineConfig({
       devOptions: { enabled: false }
     })
   ],
-  server: { port: 5183, host: true },
-  preview: { port: 5183, host: true },
+  server: { port: 5183, host: true, allowedHosts: ['.trycloudflare.com', '.loca.lt'] },
+  preview: {
+    port: 5183,
+    host: true,
+    allowedHosts: ['.trycloudflare.com', '.loca.lt'],
+  },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts']
