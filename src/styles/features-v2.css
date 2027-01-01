@@ -1,0 +1,777 @@
+/* ==========================================================================
+   SetPoint — Estilos de funciones v2:
+   lugares, asistencia, modo jornada, ganador de set, filtros, responsables,
+   transferencias, jornadas múltiples por día y reporte ampliado.
+   Mobile-first.
+   ========================================================================== */
+
+.label-icon {
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+
+.money-neutral {
+  color: var(--muted, #6b7490);
+}
+
+/* ------------------------------- Horarios ------------------------------- */
+
+.time-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.time-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.time-field svg {
+  position: absolute;
+  left: 11px;
+  color: var(--muted, #8a93ab);
+  pointer-events: none;
+}
+
+.time-field .input {
+  padding-left: 32px;
+  min-width: 0;
+}
+
+.time-sep {
+  color: var(--muted, #8a93ab);
+  font-weight: 700;
+}
+
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink, #1c2541);
+  cursor: pointer;
+  line-height: 1.35;
+}
+
+.check-row input[type='checkbox'] {
+  width: 19px;
+  height: 19px;
+  margin-top: 1px;
+  accent-color: var(--blue, #2563eb);
+  flex: 0 0 auto;
+}
+
+/* ------------------------------ Venue picker ----------------------------- */
+
+.venue-picker {
+  display: grid;
+  gap: 8px;
+}
+
+.venue-select-wrap {
+  position: relative;
+}
+
+.venue-select-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted, #8a93ab);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.venue-select {
+  padding-left: 38px;
+}
+
+.venue-free-hint {
+  margin: 0;
+}
+
+.venue-create {
+  display: grid;
+  gap: 9px;
+  padding: 13px;
+  border: 1.5px dashed var(--line, #e2e7f2);
+  border-radius: 14px;
+  background: #f8fafd;
+}
+
+.venue-create-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.venue-create-head .field-label {
+  margin: 0;
+}
+
+.venue-fixed-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* ------------------------------ Asistencia ------------------------------- */
+
+.attendance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.attendance-btn {
+  border: 1.5px solid var(--line, #e4e8f2);
+  background: #fff;
+  color: var(--ink, #1c2541);
+  border-radius: 999px;
+  padding: 8px 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.15s ease, background 0.15s ease;
+  white-space: nowrap;
+}
+
+.attendance-btn:active {
+  transform: scale(0.96);
+}
+
+.attendance-btn.is-active {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  font-weight: 800;
+}
+
+.attendance-pill,
+.report-att {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.attendance-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.tone-muted {
+  background: #f1f5f9;
+  color: #475569;
+}
+.tone-blue {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.tone-green {
+  background: #dcfce7;
+  color: #166534;
+}
+.tone-amber {
+  background: #fef3c7;
+  color: #92400e;
+}
+.tone-red {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.tone-violet {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+button.attendance-btn.tone-muted.is-active {
+  background: #e2e8f0;
+}
+button.attendance-btn.tone-blue.is-active {
+  background: #dbeafe;
+}
+button.attendance-btn.tone-green.is-active {
+  background: #dcfce7;
+}
+button.attendance-btn.tone-amber.is-active {
+  background: #fef3c7;
+}
+button.attendance-btn.tone-red.is-active {
+  background: #fee2e2;
+}
+button.attendance-btn.tone-violet.is-active {
+  background: #ede9fe;
+}
+
+/* ----------------------------- Modo jornada ------------------------------ */
+
+.jornada-card {
+  display: grid;
+  gap: 12px;
+}
+
+.jornada-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.jornada-head .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.jornada-context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jornada-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #eef3ff;
+  color: #2b4acb;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.jornada-chip.is-free {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.jornada-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.jornada-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 13px 6px;
+  border-radius: 15px;
+  background: #f5f7fd;
+  border: 1px solid #e9edf8;
+  color: var(--ink, #1c2541);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.jornada-action svg {
+  color: var(--blue, #2563eb);
+}
+
+.jornada-action:active {
+  transform: scale(0.97);
+}
+
+.jornada-action:hover {
+  background: #eaf0ff;
+  border-color: #c9d8ff;
+}
+
+/* --------------------------- Ganador de un set --------------------------- */
+
+.set-result-box {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 13px;
+  border-radius: 16px;
+  background: #f7f9fe;
+  border: 1px solid #e8edf9;
+}
+
+.winner-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.winner-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--line, #e2e7f2);
+  background: #fff;
+  border-radius: 14px;
+  padding: 12px 11px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--ink, #1c2541);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.08s ease, box-shadow 0.15s ease;
+}
+
+.winner-btn:active {
+  transform: scale(0.98);
+}
+
+.winner-btn-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.winner-check {
+  flex: 0 0 auto;
+}
+
+.score-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  color: var(--blue, #2563eb);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.score-toggle svg {
+  transition: transform 0.18s ease;
+}
+
+.score-toggle svg.is-open {
+  transform: rotate(180deg);
+}
+
+.set-save-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.set-save-row .field-hint {
+  margin: 0;
+  flex: 1 1 160px;
+}
+
+/* ------------------------------ Filtros H. ------------------------------ */
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.filter-grid .field {
+  margin: 0;
+  min-width: 0;
+}
+
+.filter-clear-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+/* -------------------------------- Lugares ------------------------------- */
+
+.venues-toggle {
+  margin: 2px 0 12px;
+}
+
+.venue-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.venue-card {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 18px;
+}
+
+.venue-card.is-inactive {
+  opacity: 0.62;
+}
+
+.venue-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.venue-icon {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: #e8efff;
+  color: var(--blue, #2563eb);
+}
+
+.venue-title {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.venue-title h2 {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: var(--navy, #0d1b3e);
+}
+
+.venue-title .chip {
+  justify-self: start;
+}
+
+.venue-actions {
+  display: flex;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.venue-note {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted, #6b7490);
+}
+
+.venue-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: #f6f8fd;
+}
+
+.venue-stats .eyebrow {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.venue-stats strong {
+  font-size: 0.98rem;
+  color: var(--navy, #0d1b3e);
+}
+
+.venue-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* --------------------------- Recaudación/caja --------------------------- */
+
+.collection-card {
+  display: grid;
+  gap: 14px;
+}
+
+.collection-total {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--muted, #6b7490);
+}
+
+.collection-total strong {
+  color: var(--navy, #0d1b3e);
+  font-size: 1.02rem;
+}
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.collection-grid .field {
+  margin: 0;
+}
+
+.collection-foot {
+  display: grid;
+  gap: 8px;
+}
+
+.holder-card {
+  display: grid;
+  gap: 12px;
+}
+
+.holder-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.holder-tile {
+  display: grid;
+  gap: 3px;
+  min-width: 150px;
+  flex: 1 1 150px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f6f8fd;
+  border: 1px solid #e9edf8;
+}
+
+.holder-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted, #6b7490);
+}
+
+.holder-tile strong {
+  font-size: 1.12rem;
+}
+
+.ledger-row.is-transfer .ledger-icon {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+/* --------------------------- Jornadas por día --------------------------- */
+
+.day-session-list {
+  display: grid;
+  gap: 10px;
+}
+
+.day-session-item {
+  display: grid;
+  gap: 8px;
+  padding: 13px 14px;
+  border: 1.5px solid var(--line, #e6eaf4);
+  border-radius: 15px;
+  text-decoration: none;
+  color: inherit;
+  background: #fff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.day-session-item:hover {
+  border-color: #b9ccff;
+  box-shadow: 0 8px 22px rgba(20, 45, 110, 0.08);
+}
+
+.day-session-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.day-session-head strong {
+  font-size: 0.95rem;
+  color: var(--navy, #0d1b3e);
+}
+
+.day-session-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--muted, #6b7490);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.day-session-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.day-session-money {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--muted, #6b7490);
+}
+
+.day-session-money strong {
+  color: var(--ink, #1c2541);
+}
+
+.day-session-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--blue, #2563eb);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+/* ----------------------------- Jornada gratis --------------------------- */
+
+.free-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 15px 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+  border: 1px solid #bbf7d0;
+}
+
+.free-hero-icon {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.free-hero strong {
+  display: block;
+  color: #14532d;
+  margin-bottom: 3px;
+}
+
+.free-hero p {
+  margin: 0 0 8px;
+  font-size: 0.86rem;
+  color: #166534;
+  line-height: 1.45;
+}
+
+.free-hero .btn {
+  flex: 0 0 auto;
+}
+
+/* ------------------------- Reporte: sets y asist. ------------------------ */
+
+.report-free-note {
+  background: #f0fdf4;
+  border-left: 3px solid #16a34a;
+  color: #166534;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  margin: 0 0 12px;
+}
+
+.report-attendance-table {
+  margin-top: 14px;
+}
+
+.report-pay-table {
+  margin-top: 14px;
+}
+
+.report-set {
+  display: grid;
+  gap: 5px;
+  padding: 8px 0;
+  border-bottom: 1px dashed #e2e7f2;
+}
+
+.report-set:last-child {
+  border-bottom: 0;
+}
+
+.report-set-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.88rem;
+}
+
+.report-set-teams {
+  display: grid;
+  gap: 2px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.report-set-side.is-win {
+  color: #166534;
+}
+
+.report-set-side.is-lose {
+  color: #6b7490;
+}
+
+.report-toolbar {
+  flex-wrap: wrap;
+}
+
+/* ------------------------------- Responsive ----------------------------- */
+
+@media (min-width: 640px) {
+  .attendance-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .jornada-actions {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .filter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .collection-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 980px) {
+  .venue-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .filter-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .jornada-action {
+    font-size: 0.82rem;
+    padding: 15px 8px;
+  }
+}
+
+/* ------------------------------- Impresión ------------------------------ */
+
+@media print {
+  .report-att {
+    border: 1px solid #999;
+  }
+  .report-set {
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,542 @@
+/* ==========================================================================
+   SetPoint — Estilos de la tarjeta de sincronización en la nube
+   Prefijo: cloud-* · Mobile-first · Complementa base.css / controls.css
+   ========================================================================== */
+
+.cloud-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* ------------------------------- Encabezado ------------------------------ */
+
+.cloud-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+}
+
+.cloud-head-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cloud-head-copy .eyebrow {
+  margin-bottom: 2px;
+}
+
+.cloud-head-copy .card-title {
+  font-size: 1.02rem;
+  line-height: 1.25;
+}
+
+.cloud-head-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  color: var(--blue, #2563eb);
+  background: var(--blue-50, #eff6ff);
+  border: 1px solid var(--blue-line, #bfdbfe);
+}
+
+.cloud-head-icon.is-off {
+  color: var(--muted, #6b7490);
+  background: var(--surface-2, #f8fafc);
+  border-color: var(--line, #e6e9f2);
+}
+
+/* -------------------------------- Badge ---------------------------------- */
+
+.cloud-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  margin-top: 2px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #e6e9f2);
+  background: var(--surface-2, #f8fafc);
+  color: var(--muted, #6b7490);
+  font-size: 0.71rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.cloud-badge--is-ok {
+  background: var(--green-bg, #ecfdf5);
+  border-color: var(--green-line, #a7f3d0);
+  color: var(--green-dark, #047857);
+}
+
+.cloud-badge--is-busy {
+  background: var(--blue-50, #eff6ff);
+  border-color: var(--blue-line, #bfdbfe);
+  color: var(--blue-dark, #1d4ed8);
+}
+
+.cloud-badge--is-off {
+  background: var(--surface-2, #f8fafc);
+  border-color: var(--line, #e6e9f2);
+  color: var(--muted, #6b7490);
+}
+
+.cloud-badge--is-err {
+  background: var(--red-bg, #fef2f2);
+  border-color: var(--red-line, #fecaca);
+  color: var(--red-dark, #b91c1c);
+}
+
+/* --------------------------------- Dot ----------------------------------- */
+
+.cloud-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--faint, #94a3b8);
+}
+
+.cloud-badge .cloud-dot {
+  width: 7px;
+  height: 7px;
+}
+
+.cloud-dot.is-ok {
+  background: var(--green, #16a34a);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+}
+
+.cloud-dot.is-busy {
+  background: var(--blue, #2563eb);
+  animation: cloud-dot-pulse 1.25s ease-in-out infinite;
+}
+
+.cloud-dot.is-off {
+  background: var(--amber, #d97706);
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14);
+}
+
+.cloud-dot.is-err {
+  background: var(--red, #dc2626);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+@keyframes cloud-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+/* ------------------------------- Formularios ----------------------------- */
+
+.cloud-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+}
+
+.cloud-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .cloud-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cloud-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1px solid var(--blue-line, #bfdbfe);
+  background: var(--blue-50, #eff6ff);
+  color: #1e3a8a;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.cloud-intro strong {
+  font-weight: 800;
+}
+
+.cloud-intro code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(37, 99, 235, 0.12);
+  font-size: 0.76em;
+  font-weight: 700;
+  word-break: break-all;
+}
+
+.cloud-intro-icon {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--blue, #2563eb);
+}
+
+/* Input con botón de mostrar/ocultar */
+.cloud-secret {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cloud-secret .input {
+  padding-right: 44px;
+}
+
+.cloud-secret-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted, #6b7490);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.cloud-secret-toggle:hover:not(:disabled) {
+  background: var(--surface-2, #f1f5f9);
+  color: var(--ink-2, #334155);
+}
+
+.cloud-secret-toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Input con icono a la izquierda (correo) */
+.cloud-input-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cloud-input-icon > svg {
+  position: absolute;
+  left: 12px;
+  color: var(--faint, #94a3b8);
+  pointer-events: none;
+}
+
+.cloud-input-icon .input {
+  padding-left: 38px;
+}
+
+/* -------------------------------- Acciones ------------------------------- */
+
+.cloud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cloud-actions .btn {
+  min-height: 38px;
+}
+
+/* --------------------------- Errores y avisos ---------------------------- */
+
+.cloud-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--red-line, #fecaca);
+  background: var(--red-bg, #fef2f2);
+  color: var(--red-dark, #b91c1c);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.cloud-error > svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.cloud-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--green-line, #a7f3d0);
+  background: var(--green-bg, #ecfdf5);
+  color: #065f46;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.cloud-confirm > svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--green-dark, #047857);
+}
+
+.cloud-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  color: var(--muted, #6b7490);
+  font-size: 0.77rem;
+  line-height: 1.55;
+}
+
+.cloud-hint > svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.cloud-loading {
+  align-items: center;
+  padding: 2px 0;
+}
+
+/* ------------------------------ Detalles --------------------------------- */
+
+.cloud-details {
+  overflow: hidden;
+  border: 1px solid var(--line, #e6e9f2);
+  border-radius: 14px;
+  background: var(--surface-2, #f8fafc);
+}
+
+.cloud-details > summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 38px 11px 14px;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  color: var(--blue-dark, #1d4ed8);
+  font-size: 0.83rem;
+  font-weight: 800;
+}
+
+.cloud-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cloud-details > summary::before {
+  content: '+';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  background: var(--blue-50, #eff6ff);
+  color: var(--blue, #2563eb);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  transition: transform 0.18s ease;
+}
+
+.cloud-details[open] > summary {
+  background: #fff;
+  border-bottom: 1px solid var(--line, #e6e9f2);
+}
+
+.cloud-details[open] > summary::before {
+  content: '–';
+}
+
+.cloud-details-body {
+  padding: 13px 14px 14px;
+  background: #fff;
+}
+
+.cloud-auth {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* --------------------------- Panel con sesión ---------------------------- */
+
+.cloud-session {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cloud-account {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line, #e6e9f2);
+  border-radius: 14px;
+  background: var(--surface-2, #f8fafc);
+}
+
+.cloud-account-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  color: var(--blue, #2563eb);
+  background: var(--blue-50, #eff6ff);
+}
+
+.cloud-account-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cloud-account-text strong {
+  overflow: hidden;
+  color: var(--ink, #17203a);
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cloud-account-text span {
+  color: var(--muted, #6b7490);
+  font-size: 0.74rem;
+}
+
+.cloud-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 13px;
+  border: 1px solid var(--line, #e6e9f2);
+  border-radius: 14px;
+  background: var(--surface-2, #f8fafc);
+}
+
+.cloud-status > .cloud-dot {
+  margin-top: 5px;
+}
+
+.cloud-status-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cloud-status-text strong {
+  color: var(--ink, #17203a);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.cloud-status-text span {
+  color: var(--muted, #6b7490);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+/* -------------------------------- Métricas ------------------------------- */
+
+.cloud-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cloud-metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border: 1px solid var(--line, #e6e9f2);
+  border-radius: 999px;
+  background: #eef2f7;
+  color: var(--ink-3, #475569);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cloud-metric strong {
+  color: var(--navy, #0d1b3e);
+  font-weight: 800;
+}
+
+.cloud-footnote {
+  padding-top: 1px;
+}
+
+/* ------------------------------- Animaciones ----------------------------- */
+
+.cloud-spin {
+  animation: cloud-spin 0.9s linear infinite;
+}
+
+@keyframes cloud-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud-spin,
+  .cloud-dot.is-busy {
+    animation: none;
+  }
+}
+
+/* ------------------------------- Escritorio ------------------------------ */
+
+@media (min-width: 1024px) {
+  .cloud-card {
+    gap: 16px;
+  }
+
+  .cloud-grid {
+    gap: 14px;
+  }
+
+  .cloud-status-text span {
+    font-size: 0.82rem;
+  }
+}
